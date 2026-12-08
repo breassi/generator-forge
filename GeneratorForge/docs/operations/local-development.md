@@ -21,6 +21,18 @@ dotnet run --project src/GeneratorForge.CLI
 
 A API inicial responde em `http://localhost:8080/`. A CLI atual imprime uma saudação. O comando `generate` pertence ao [contrato proposto](../architecture/generation-flow.md).
 
+## Interface web
+
+Use Node.js 20.19+ na série 20 ou 22.12+ nas séries mais recentes.
+
+```sh
+cd src/GeneratorForge.Web
+npm ci
+npm run dev
+```
+
+O Vite exibe a URL local. A interface edita e baixa o manifesto do modelo Web API e exibe uma prévia navegável da estrutura com Vue Flow. A prévia usa um modelo de exemplo local enquanto a API e o catálogo de geração estão em implementação. Para compilar os arquivos estáticos em `dist/`, execute `npm run build`.
+
 ## Docker Compose
 
 ```sh
