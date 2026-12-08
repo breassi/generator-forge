@@ -1,0 +1,68 @@
+name: Generated projects
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: GeneratorForge
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Find generation fixtures
+        id: fixtures
+        shell: bash
+        run: |
+          shopt -s nullglob
+          manifests=(tests/fixtures/generated-projects/*/manifest.json)
+          if (( ${#manifests[@]} == 0 )); then
+            echo 'No generation fixtures are configured yet.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'available=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'available=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-dotnet@v6
+        if: steps.fixtures.outputs.available == 'true'
+        with:
+          global-json-file: GeneratorForge/global.json
+
+      - name: Build generator CLI
+        if: steps.fixtures.outputs.available == 'true'
+        run: dotnet build src/GeneratorForge.CLI/GeneratorForge.CLI.csproj --configuration Release
+
+      - name: Verify repeatability and test generated projects
+        if: steps.fixtures.outputs.available == 'true'
+        shell: bash
+        run: |
+          shopt -s nullglob
+          cli="$PWD/src/GeneratorForge.CLI/bin/Release/net11.0/GeneratorForge.CLI.dll"
+          for manifest in tests/fixtures/generated-projects/*/manifest.json; do
+            work_dir="$(mktemp -d "$RUNNER_TEMP/generated-project.XXXXXX")"
+            dotnet "$cli" generate --manifest "$manifest" --output "$work_dir/first"
+            dotnet "$cli" generate --manifest "$manifest" --output "$work_dir/second"
+            diff -ru "$work_dir/first" "$work_dir/second"
+
+            solutions=("$work_dir/first/"*.slnx)
+            if (( ${#solutions[@]} != 1 )); then
+              echo "Expected one generated .slnx at the output root for $manifest" >&2
+              exit 1
+            fi
+            solution_name="$(basename "${solutions[0]}")"
+            (
+              cd "$work_dir/first"
+              dotnet build "$solution_name" --configuration Release
+              dotnet test "$solution_name" --configuration Release --no-build --no-restore
+            )
+          done
