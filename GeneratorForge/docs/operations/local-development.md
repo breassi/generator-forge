@@ -1,5 +1,7 @@
 # Desenvolvimento local
 
+Consulte o [Git Flow](git-flow.md) para criar a branch de trabalho e escolher o destino do PR.
+
 Execute os comandos desta página na pasta que contém `GeneratorForge.slnx`. Use o SDK .NET 11 selecionado por `global.json`. Para execução em contêiner, use Docker com Compose v2 e suporte a contêineres Linux.
 
 ## Build e testes

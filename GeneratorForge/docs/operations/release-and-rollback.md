@@ -4,7 +4,7 @@ O CI executa build e testes. A publicação da imagem da API é manual e requer 
 
 ## Publicação
 
-1. Confirme o resultado do CI para o commit da release e revise o resumo do workflow de projetos gerados.
+1. Siga o [Git Flow](git-flow.md) para promover a versão e criar a tag anotada. Confirme os checks de CI e de validação da tag e revise o resumo do workflow de projetos gerados.
 2. Gere e publique a imagem usando uma tag única por release.
 
    ```sh

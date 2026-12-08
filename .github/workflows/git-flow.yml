@@ -1,0 +1,78 @@
+name: Git Flow
+
+on:
+  pull_request:
+    branches: [main, develop]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    name: git-flow-policy
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate pull request route
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          version='(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
+          description='[a-z0-9]+(-[a-z0-9]+)*'
+
+          case "$BASE_REF" in
+            develop)
+              if [[ "$HEAD_REF" =~ ^(feature|bugfix)/${description}$ ]]; then
+                exit 0
+              fi
+              if [[ "$HEAD_REF" == main && "$HEAD_REPO" == "$BASE_REPO" ]]; then
+                exit 0
+              fi
+              ;;
+            main)
+              if [[ "$HEAD_REPO" == "$BASE_REPO" && "$HEAD_REF" =~ ^(release|hotfix)/${version}$ ]]; then
+                exit 0
+              fi
+              ;;
+          esac
+
+          printf 'Rota de PR inválida: %s -> %s\n' "$HEAD_REF" "$BASE_REF" >&2
+          echo 'Consulte GeneratorForge/docs/operations/git-flow.md.' >&2
+          exit 1
+
+  release-tag:
+    if: github.event_name == 'push' && !github.event.deleted
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate release tag
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo 'A tag deve seguir vX.Y.Z.' >&2
+            exit 1
+          fi
+
+          ref="refs/tags/$TAG"
+          if [[ "$(git cat-file -t "$ref")" != tag ]]; then
+            echo 'A tag deve ser anotada.' >&2
+            exit 1
+          fi
+
+          if ! git merge-base --is-ancestor "$ref^{commit}" refs/remotes/origin/main; then
+            echo 'A tag deve apontar para um commit de main.' >&2
+            exit 1
+          fi
