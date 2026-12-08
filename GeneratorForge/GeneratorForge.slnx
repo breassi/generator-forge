@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GeneratorForge.Api/GeneratorForge.Api.csproj" />
+    <Project Path="src/GeneratorForge.CLI/GeneratorForge.CLI.csproj" />
+    <Project Path="src/GeneratorForge.Core/GeneratorForge.Core.csproj" />
+    <Project Path="src/GeneratorForge.Infrastructure/GeneratorForge.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GeneratorForge.Core.Tests/GeneratorForge.Core.Tests.csproj" />
+    <Project Path="tests/GeneratorForge.IntegrationTests/GeneratorForge.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/web/" />
+</Solution>
