@@ -1,0 +1,15 @@
+# Build e testes
+[Bb]in/
+[Oo]bj/
+artifacts/
+[Tt]est[Rr]esults/
+*.trx
+*.binlog
+*.nupkg
+*.snupkg
+
+# Configurações locais de IDE
+.vs/
+.idea/
+*.user
+*.suo
